@@ -1,62 +1,93 @@
+<?php
+session_start();
+include '../config/connect.php'; // sesuaikan path kalau beda
+
+if (isset($_POST['nik'])) {
+
+    $nik      = $_POST['nik'];
+    $password = $_POST['password'];
+
+    $query  = "SELECT * FROM users WHERE nik='$nik'";
+    $result = mysqli_query($conn, $query);
+
+    if (mysqli_num_rows($result) > 0) {
+        $user = mysqli_fetch_assoc($result);
+
+        if (password_verify($password, $user['password'])) {
+            $_SESSION['login'] = true;
+            $_SESSION['nik']   = $user['nik'];
+            $_SESSION['nama']  = $user['nama'];
+
+           echo "Login berhasil";
+            header("Location: ../pages/home.php");
+            exit;
+        } else {
+            echo "<script>alert('Password salah');</script>";
+        }
+    } else {
+        echo "<script>alert('NIK tidak ditemukan');</script>";
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-    <!-- Tailwind CDN --> 
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
-
-    <!-- Animate CSS CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-
-    <!-- Font Google CDN --> 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
+
 <body class="font-[poppins] min-h-screen flex flex-col justify-center">
-    <main>
-        <section class="w-[90%] mx-auto max-w-md">
-            <!-- Login Form -->
-            <div class="bg-white p-7.5  relative border border-slate-500/15 shadow-sm rounded-xl">
-                <!-- Title -->
-                <div class="text-center space-y-3.5 mb-10">
-                    <h1 class="font-bold text-xl">Selamat Datang Di <span class="text-[#00B3F8]">Akusehat</span></h1>
-                    <p class="text-slate-500 text-sm">Masuk Menggunakan NIK Untuk Dapat Mengaskses Semua Fitur Di Akusehat</p>
-                </div>
+<main>
+<section class="w-[90%] mx-auto max-w-md">
 
-                <!-- Form --> 
-                <form method="POST">     
-                    <!-- Username --> 
-                    <div class="mb-3.5">
-                        <label for="" class="font-medium block mb-1.5">Nomor Induk Kepundudukan (NIK)</label>
-                         <div class="relative">
-                            <i class="fa-regular fa-user text-lg absolute -translate-y-1/2 top-1/2 left-5"></i>
-                            <input type="text" class="bg-[#F3F3F3] w-full px-15.5 py-2.5 outline-transparent ring-3 ring-transparent border border-slate-500/15 rounded-xl transition-all duration-200 focus:outline-[#0075F8]/15 focus:ring-[#62D0FB]">
-                        </div>
-                    </div>
+<div class="bg-white p-7.5 relative border border-slate-500/15 shadow-sm rounded-xl">
 
-                    <!-- Password -->
-                    <div class="mb-10">
-                        <label for="" class="font-medium block mb-1.5">Password</label>
-                            <div class="relative">
-                            <i class="fa-solid fa-lock text-lg absolute -translate-y-1/2 top-1/2 left-5"></i>
-                            <input type="text" class="bg-[#F3F3F3] w-full px-15.5 py-2.5 outline-transparent ring-3 ring-transparent border border-slate-500/15 rounded-xl transition-all duration-200 focus:outline-[#0075F8]/15 focus:ring-[#62D0FB]">
-                        </div>  
-                    </div>
+<div class="text-center space-y-3.5 mb-10">
+    <h1 class="font-bold text-xl">Selamat Datang Di <span class="text-[#00B3F8]">Akusehat</span></h1>
+    <p class="text-slate-500 text-sm">Masuk Menggunakan NIK Untuk Dapat Mengaskses Semua Fitur Di Akusehat</p>
+</div>
 
-                    <!-- Button -->
-                    <div>
-                        <button type="submit" class="bg-[#00B3F8] text-slate-100 w-full font-medium flex items-center justify-center gap-1.5 px-5.5 py-2.5 mb-3.5 ring-2 ring-[#62D0FB] rounded-xl shadow-lg shadow-[#00B3F8]/50 duration-200 transition-all cursor-pointer hover:shadow-[#00B3F8]/40">Masuk Sekarang</button>  
-                        <p class="text-slate-500 text-sm text-center">Tidak Punya Akun <a href="register.php" class="text-slate-900 font-medium">Daftar Disini?</a></p> 
-                    </div>
-                </form>
-            </div>  
-        </section>
-    </main>
+<form method="POST">     
+
+<div class="mb-3.5">
+    <label class="font-medium block mb-1.5">Nomor Induk Kepundudukan (NIK)</label>
+    <div class="relative">
+        <i class="fa-regular fa-user text-lg absolute -translate-y-1/2 top-1/2 left-5"></i>
+        <input type="text" name="nik" required
+        class="bg-[#F3F3F3] w-full px-15.5 py-2.5 outline-transparent ring-3 ring-transparent border border-slate-500/15 rounded-xl transition-all duration-200 focus:outline-[#0075F8]/15 focus:ring-[#62D0FB]">
+    </div>
+</div>
+
+<div class="mb-10">
+    <label class="font-medium block mb-1.5">Password</label>
+    <div class="relative">
+        <i class="fa-solid fa-lock text-lg absolute -translate-y-1/2 top-1/2 left-5"></i>
+        <input type="password" name="password" required
+        class="bg-[#F3F3F3] w-full px-15.5 py-2.5 outline-transparent ring-3 ring-transparent border border-slate-500/15 rounded-xl transition-all duration-200 focus:outline-[#0075F8]/15 focus:ring-[#62D0FB]">
+    </div>  
+</div>
+
+<div>
+    <button type="submit"
+    class="bg-[#00B3F8] text-slate-100 w-full font-medium flex items-center justify-center gap-1.5 px-5.5 py-2.5 mb-3.5 ring-2 ring-[#62D0FB] rounded-xl shadow-lg shadow-[#00B3F8]/50 duration-200 transition-all cursor-pointer hover:shadow-[#00B3F8]/40">
+    Masuk Sekarang</button>  
+
+    <p class="text-slate-500 text-sm text-center">
+        Tidak Punya Akun 
+        <a href="register.php" class="text-slate-900 font-medium">Daftar Disini?</a>
+    </p> 
+</div>
+
+</form>
+</div>  
+</section>
+</main>
 </body>
 </html>
